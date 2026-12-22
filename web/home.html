@@ -1,0 +1,88 @@
+<section id="home">
+  <div class="paper">
+    <header class="mast">
+      <div class="imprint"><i class="seed"></i>Семейный архив</div>
+      <button class="plain" id="helpButton"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Как пользоваться</button>
+    </header>
+    <div class="intro">
+      <div class="oak" aria-hidden="true"></div>
+      <div class="welcome">
+        <h1>Семейное древо</h1>
+        <p>Соберите историю семьи в одном месте.<br>Добавляйте родных, фотографии и воспоминания.</p>
+        <div class="buttons">
+          <button class="btn btn--primary" id="create"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10h16M10 2v16"/></svg>Создать древо</button>
+          <button class="btn" id="import"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M2 15V4h6l2 2h7v3M2 16l2-7h15l-2 7Z"/></svg>Из файла</button>
+        </div>
+      </div>
+    </div>
+    <div class="shelf">
+      <header><h2>Мои деревья</h2><button class="plain" id="example">Открыть пример <span>↗</span></button></header>
+      <div id="catalog"></div>
+      <div id="noProjects" hidden>Здесь появятся ваши деревья. Начните с нового или загрузите копию в формате JSON.</div>
+      <div id="neighbors"></div>
+    </div>
+    <footer><span id="storageHint"></span><button class="plain" id="folder">Папка с данными ↗</button></footer>
+  </div>
+</section>
+<dialog id="nameDialog" class="dialog">
+  <form class="dialog__form" id="nameForm">
+    <h2 class="dialog__title" id="nameHeading">Новое древо</h2>
+    <label class="field"><span class="field__label">Название древа</span><input id="newName" class="field__input" maxlength="100" placeholder="Например, семья Орловых" required autofocus autocomplete="off"></label>
+    <div class="dialog__actions"><button type="submit" class="btn btn--primary" id="nameOk">Создать</button><button type="button" class="btn btn--ghost" data-close>Отмена</button></div>
+  </form>
+</dialog>
+<dialog id="links" class="dialog">
+  <form id="linkForm" class="dialog__form">
+    <h2 class="dialog__title">Родственные связи</h2>
+    <p class="dialog__lede" id="linkName"></p>
+    <div id="currentLinks"></div>
+    <div id="chooseLink">
+      <h3 class="section__title">Связать с человеком из древа</h3>
+      <label class="field"><span class="field__label">Кем он приходится</span>
+      <select class="field__select" name="kind"><option value="parent">Родитель</option><option value="spouse">Супруг или супруга</option><option value="child">Ребёнок</option><option value="sibling">Брат или сестра</option></select></label>
+      <select name="relative" aria-label="Человек из древа" class="field__select" required></select>
+      <p class="form-error" id="linkError" hidden></p>
+      <button class="btn btn--primary">Добавить связь</button>
+    </div>
+    <p class="dialog__lede" id="linkEmpty">Сначала добавьте других людей через карточку или кнопку «Человек».</p>
+    <button class="btn btn--ghost" type="button" data-close>Закрыть</button>
+  </form>
+</dialog>
+<dialog id="crop" class="dialog">
+  <form class="dialog__form" method="dialog">
+    <h2 class="dialog__title">Портрет</h2>
+    <p class="dialog__lede">Перетащите снимок, чтобы лицо оказалось в центре круга. В карточке сохранится весь квадрат.</p>
+    <div class="portrait-frame"><canvas id="portrait" width="640" height="640"></canvas></div>
+    <label class="field"><span class="field__label">Масштаб</span><input id="scale" type="range" min="1" max="5" step="0.01" value="1"></label>
+    <div class="dialog__actions"><button class="btn btn--primary" value="ok">Применить</button><button class="btn btn--ghost" value="cancel">Отмена</button></div>
+  </form>
+</dialog>
+<dialog id="exportDialog" class="dialog">
+  <div class="dialog__form">
+    <h2 class="dialog__title">Выгрузить древо</h2>
+    <div class="formats">
+      <button data-format="html"><b>HTML</b><span>Интерактивное древо<small>Один файл для просмотра в браузере без интернета</small></span></button>
+      <button data-format="png"><b>PNG</b><span>Изображение древа<small>Все ветви целиком для печати или отправки</small></span></button>
+      <button data-format="json"><b>JSON</b><span>Резервная копия<small>Данные и фото для работы на другом компьютере</small></span></button>
+    </div>
+    <p class="field__hint">HTML и JSON содержат все карточки, включая даты, фото, заметки и источники. Отправляйте их только тем, кому доверяете.</p>
+    <p class="form-error" id="exportError" hidden></p>
+    <button class="btn btn--ghost" type="button" data-close>Закрыть</button>
+  </div>
+</dialog>
+<dialog id="help" class="dialog">
+  <div class="dialog__form">
+    <h2 class="dialog__title">Как пользоваться</h2>
+    <div class="manual">
+      <h3>1. Начните с одного человека</h3>
+      <p>Нажмите «Создать древо» и дайте ему название. В первой карточке достаточно имени или фамилии. Дату можно указать полностью, годом или приблизительно, например ~1890.</p>
+      <h3>2. Добавьте родных</h3>
+      <p>Нажмите на имя или портрет и выберите, кого добавить. Предки расположены внизу, потомки растут вверх. Цветок соединяет супругов. Если оба человека уже есть в древе, откройте «Управлять связями».</p>
+      <h3>3. Изучайте ветви</h3>
+      <p>Тяните за фон, меняйте масштаб колёсиком. Для поиска подойдёт часть имени или девичьей фамилии. В «Летописи» события собраны по годам.</p>
+      <h3>4. Сохраните копию</h3>
+      <p>После подтверждения карточки изменения сохраняются автоматически. В меню «⋯» можно отменить действие. Через «Выгрузить» сохраните JSON на отдельный диск. Чтобы восстановить дерево, выберите «Из файла» на главной.</p>
+    </div>
+    <button class="btn btn--primary" type="button" data-close>Понятно</button>
+  </div>
+</dialog>

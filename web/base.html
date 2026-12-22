@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Семейное древо</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<!--HOME-->
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar__brand">
+      <button class="btn btn--ghost editor" id="homeButton"><span aria-hidden="true">←</span> Мои деревья</button>
+      <span class="topbar__rule"></span>
+      <div class="topbar__titles">
+        <h1 class="tree-title" id="treeTitle"></h1>
+        <p class="tree-meta" id="treeMeta"></p>
+      </div>
+    </div>
+    <div class="topbar__search">
+      <input type="search" class="search-input" id="search" placeholder="Найти человека" autocomplete="off">
+      <ul class="search-results" id="searchResults" role="listbox" hidden></ul>
+    </div>
+    <nav class="topbar__actions">
+      <button type="button" class="btn" id="btnAdd" title="Добавить человека без связей">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 2h1.5v5.25H14v1.5H8.75V14h-1.5V8.75H2v-1.5h5.25z"/></svg>
+        <span>Человек</span>
+      </button>
+      <button type="button" class="btn btn--primary editor" id="exportTree" title="Выгрузить древо"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Выгрузить</span></button>
+      <div class="menu" id="menu">
+        <button type="button" class="btn btn--icon" id="btnMenu" aria-haspopup="true" aria-expanded="false" title="Ещё">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>
+          <span class="visually-hidden">Ещё</span>
+        </button>
+        <div class="menu__list" id="menuList" role="menu" hidden>
+          <p class="menu__group">Показывать на древе</p>
+          <label class="menu__check"><input type="checkbox" id="optPatronymic" checked> Отчества</label>
+          <label class="menu__check"><input type="checkbox" id="optYears" checked> Годы жизни</label>
+          <label class="menu__check"><input type="checkbox" id="optPlaces"> Места рождения</label>
+          <label class="menu__check"><input type="checkbox" id="optLineage" checked> Линию родства выбранного</label>
+          <hr>
+          <button type="button" role="menuitem" data-action="undo" id="menuUndo" disabled>Отменить последнее действие</button>
+          <button type="button" role="menuitem" class="editor" id="rename">Переименовать древо</button>
+        </div>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </nav>
+  </header>
+
+  <div class="views" role="tablist" aria-label="Вид">
+    <button type="button" role="tab" class="views__tab" id="tabTree" aria-selected="true">Древо</button>
+    <button type="button" role="tab" class="views__tab" id="tabChronicle" aria-selected="false" tabindex="-1">Летопись</button>
+    <button id="saveState" class="editor" title="Сохранение на устройстве"></button>
+  </div>
+
+  <main class="stage" id="stage">
+    <canvas id="tree" class="stage__canvas" role="img" aria-label="Родословное древо"></canvas>
+
+    <section id="empty" class="editor" hidden>
+      <div><i class="seed"></i><h2>С кого начнём?</h2>
+      <p>Добавьте себя или любого родственника.<br>Из его карточки можно будет продолжить ветвь.</p>
+      <button id="first" class="btn btn--primary">＋ Добавить первого человека</button></div>
+    </section>
+    <div class="legend" aria-hidden="true">
+      <span class="legend__item"><i class="legend__leaf legend__leaf--alive"></i>живые</span>
+      <span class="legend__item"><i class="legend__leaf legend__leaf--dead"></i>ушедшие</span>
+      <span class="legend__item"><i class="legend__knot"></i>брак</span>
+    </div>
+
+    <div class="zoom" role="group" aria-label="Масштаб">
+      <button type="button" class="zoom__btn" id="zoomIn" title="Приблизить"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 2h1.5v5.25H14v1.5H8.75V14h-1.5V8.75H2v-1.5h5.25z"/></svg><span class="visually-hidden">Приблизить</span></button>
+      <button type="button" class="zoom__btn" id="zoomOut" title="Отдалить"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7.25h12v1.5H2z"/></svg><span class="visually-hidden">Отдалить</span></button>
+      <button type="button" class="zoom__btn" id="zoomFit" title="Показать всё древо"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4.5v1.5h-3v3H2zm7.5 0H14v4.5h-1.5v-3h-3zM2 9.5h1.5v3h3V14H2zm10.5 0H14V14H9.5v-1.5h3z"/></svg><span class="visually-hidden">Показать всё древо</span></button>
+      <button type="button" class="zoom__btn" id="regrow" title="Вырастить заново"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7l1.42.5A4 4 0 1 0 8 4v2.2L4.8 3.25 8 .3z"/></svg><span class="visually-hidden">Вырастить заново</span></button>
+    </div>
+
+    <section class="chronicle" id="chronicle" role="tabpanel" aria-labelledby="tabChronicle" hidden>
+      <div class="chronicle__inner">
+        <h2 class="chronicle__title">Летопись</h2>
+        <p class="chronicle__lede">Рождения и уходы из жизни по годам. Приблизительные даты отмечены «~». Нажмите на событие, чтобы открыть карточку.</p>
+        <div class="chronicle__body" id="chronicleBody"></div>
+      </div>
+    </section>
+
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+
+    <aside class="panel" id="panel" aria-label="Карточка" hidden>
+      <div class="panel__head">
+        <button type="button" class="panel__back" id="panelBack" hidden>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.3 2.7 11.36 3.76 7.12 8l4.24 4.24-1.06 1.06L5 8z"/></svg>
+          <span>Назад</span>
+        </button>
+        <button type="button" class="panel__close" id="panelClose" title="Закрыть">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 2.44 4.5 4.5 4.5-4.5 1.06 1.06L9.06 8l4.5 4.5-1.06 1.06L8 9.06l-4.5 4.5-1.06-1.06L6.94 8l-4.5-4.5z"/></svg>
+          <span class="visually-hidden">Закрыть</span>
+        </button>
+      </div>
+      <div class="panel__body" id="panelBody"></div>
+    </aside>
+  </main>
+</div>
+
+<dialog class="dialog" id="confirmDialog">
+  <form method="dialog" class="dialog__form">
+    <h2 class="dialog__title" id="confirmTitle">Вы уверены?</h2>
+    <p class="dialog__lede" id="confirmText"></p>
+    <div class="dialog__actions">
+      <button value="ok" class="btn btn--danger" id="confirmOk">Удалить</button>
+      <button value="cancel" class="btn btn--ghost">Отмена</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!--CODE-->
+</body>
+</html>
