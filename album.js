@@ -2,6 +2,7 @@
 
 // Ключ приходит только во фрагменте ссылки. При его смене очищаем весь сеанс.
 const [token] = location.hash.slice(1).split('&');
+const albumFile = 'album.bin' + new URL(document.currentScript.src).search;
 const home = location.href.split('#')[0] + '#' + token;
 const notice = document.querySelector('#notice');
 const message = notice.querySelector('p');
@@ -74,7 +75,7 @@ async function unlock() {
   try {
     const raw = atob(token.replaceAll('-', '+').replaceAll('_', '/') + '=');
     const key = await crypto.subtle.importKey('raw', Uint8Array.from(raw, c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-    const album = JSON.parse(new TextDecoder().decode(await openFile('album.bin', key)));
+    const album = JSON.parse(new TextDecoder().decode(await openFile(albumFile, key)));
     notice.insertAdjacentHTML('afterend', album.cover);
     cover = document.querySelector('main.album');
     for (const link of cover.querySelectorAll('[data-view]')) {
